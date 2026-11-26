@@ -10,7 +10,7 @@ uvicorn>=0.30
 sqlalchemy>=2.0
 psycopg[binary]>=3.2
 # Reads settings from environement variables/env file
-pydantic-settins>=2.4
+pydantic-settings>=2.4
 # Testing: pytest runs tests, httpx powers FastApi's TestClient
 pytest>=8.0
 httpx>=0.27

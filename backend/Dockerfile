@@ -12,12 +12,12 @@ WORKDIR /app
 # Copy requirements.txt first so Docker caches the install layer;
 # it only re-runs when requirements.txt changes.
 COPY requirements.txt .
-run pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy the rest of the code
 COPY . .
 
 # Default start command (compose overrides it with --reload for dev)
-CMD ["uvicorn", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
 
 

@@ -12,7 +12,7 @@ from app.config import settings
 engine = create_engine(settings.database_url, pool_pre_ping=True)
 
 # Factory that create new sessions to bound to our engine
-SessionLocal = sessionmaker(binf=engine, autoflush=False)
+SessionLocal = sessionmaker(bind=engine, autoflush=False)
 
 def get_db():
     # FastApi dependency: opens a session per request
