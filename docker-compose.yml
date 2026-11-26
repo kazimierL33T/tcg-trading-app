@@ -1,5 +1,7 @@
 # =============================================================================
 # docker looks for a yaml file named docker-compose.yml to spin up the stack.
+# Uses docker compose up --build as iots command
+# Two services: db (postgres 16 with pgvector) and backend/API (FastAPI app)
 # =============================================================================
 
 services:
@@ -8,11 +10,12 @@ services:
     image: pgvector/pgvector:pg16
     # reads the postgres password from the .env file
     env_file: .env
-    #expose port 5432 so tools on the host machine so DBeaver can connect
+    #expose port 5432 so tools on the host machine so DBeaver can connect. The first 5432 is 
+    #the hosts 5432 port, the second is the container port so they can communiucate.
     ports:
     - "5432:5432"
     volumes:
-    # Named volume = data that survives containerr restarts and deletions.
+    # Named volume = data that survives container restarts and deletions.
     - pgdata:/var/lib/postgresql/data
     # Any .sql file here runs ONCE, only when the volume is empty.
     - ./db/init:/docker-entrypoint-initdb.d
@@ -23,6 +26,24 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+
+  # API: our FastAPI app, built from backend/Dockerfile.
+  api:
+    build: ./backend
+    # Gives the API DATABASE_URL from .env
+    env_file: .env
+    # Opens port 8000 so your browser can reach the API
+    ports:
+    - "8000:8000"
+    # Dont start the API until the database passes its healthcheck.
+    depends_on:
+      db:
+        condition: service_healthy
+    # Mount the code into the container so edits reload instantly.
+    volumes:
+    - ./backend:/app
+    # --reload restarts the server whenever a .py file changes
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload    
 
 # Declares the named volume used by the db service. This is where postgres stores its data.
 volumes:
