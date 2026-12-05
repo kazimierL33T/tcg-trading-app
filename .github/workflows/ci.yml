@@ -1,0 +1,58 @@
+# ==============================================================================
+# ci.tml - github actions workflow for continuous integration. Runs tests on every push and pull request.
+# A green check on GitHub means that all tests passed.
+# ==============================================================================
+
+name: CI
+
+# When to run the workflow
+on:
+  push:
+  pull_request:
+  
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    # Spin up a throwaway postgres container just for this run
+    services:
+      db:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: tcg
+          POSTGRES_PASSWORD: changeme
+          POSTGRES_DB: tcg
+        ports:
+        - 5432:5432
+        # Wait until postgres is ready before running steps
+        options: >-
+          --health-cmd "pg_isready -U tcg -d tcg"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 10
+    
+    steps:
+      # Download your repos code onto the container
+      - uses: actions/checkout@v4
+
+      # Install the same python version as the dockerfile
+      - uses: actions/setup-python@v5
+        with:
+          python-version: 3.12
+
+      # Install dependencies
+      - name: Install dependencies
+        run: pip install -r backend/requirements.txt
+
+      # Load the schema (CI has no docker-entrypoint-initdb.d, so we have to do it manually)
+      - name: Apply schema
+        env:
+          PGPASSWORD: changeme
+        run: psql -h localhost -U tcg -d tcg -f db/init/schema.sql
+
+      # Run tests; here the DB is localhost
+      - name: Run tests
+        working-directory: backend
+        env:
+          DATABASE_URL: postgresql+psycopg://tcg:changeme@localhost:5432/tcg
+        run: pytest -v

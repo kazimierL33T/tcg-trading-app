@@ -18,6 +18,7 @@ services:
     # Named volume = data that survives container restarts and deletions.
     - pgdata:/var/lib/postgresql/data
     # Any .sql file here runs ONCE, only when the volume is empty.
+    # Understanding this as a bind mount for my sql schema I think.
     - ./db/init:/docker-entrypoint-initdb.d
     # Lets other services wait until postgres actually accepts connections.
     # $$ escapes $ so compose passes it to the container's shell.
