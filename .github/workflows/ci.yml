@@ -48,7 +48,7 @@ jobs:
       - name: Apply schema
         env:
           PGPASSWORD: changeme
-        run: psql -h localhost -U tcg -d tcg -f db/init/schema.sql
+        run: psql -h localhost -U tcg -d tcg -f db/init/01_schema.sql
 
       # Run tests; here the DB is localhost
       - name: Run tests
